@@ -1,7 +1,7 @@
 name: EnderLead
 version: '1.0.6'
 main: dev.emerald.enderlead.EnderLeadPlugin
-softdepend: [Mercenary, pipi_pve]
+softdepend: [Mercenary, pipi_pve, WorldGuard, WorldEdit]
 api-version: '26.3'
 author: Emerald
 website: https://papermc.io/

@@ -79,3 +79,15 @@ crafting:
 ## 管理コマンドの権限
 
 `/enderlead give` と `/enderlead reload` はOPプレイヤーとサーバーコンソールのみ実行できます。`enderlead.admin` 権限をOPでないプレイヤーに付与しても実行できません。モブの捕獲・解放は従来の `enderlead.use` に従い、OP限定ではありません。
+
+## WorldGuard 保護連携
+
+WorldGuard が導入されているサーバーでは、モブの捕獲（誘拐防止）と解放（放流防止）の両方に保護判定を適用します。リフレクションで連携するため、WorldGuard 未導入のサーバーでも追加依存やエラーなく動作します。
+
+- カスタム `StateFlag` として `ender-lead` を登録します。
+- `ender-lead` が `allow` の場合は領域メンバー以外でも捕獲・解放でき、`deny` の場合は bypass 権限者を除きメンバーを含め禁止します。
+- `ender-lead` が未設定の場合は WorldGuard の標準 `BUILD` 判定にフォールバックします（メンバー・オーナー・bypass 権限者のみ許可、非メンバーは禁止）。
+- 判定対象位置は、捕獲時は対象モブの座標（Mercenary の場合は本体座標も確認）、解放時はスポーン先ブロックの座標です。
+- 設定例:
+  - `/rg flag <領域名> ender-lead allow`
+  - `/rg flag <領域名> ender-lead deny`
