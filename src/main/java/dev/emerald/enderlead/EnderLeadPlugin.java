@@ -60,6 +60,11 @@ public final class EnderLeadPlugin extends JavaPlugin implements Listener, TabEx
     private Set<String> blockedTags;
 
     @Override
+    public void onLoad() {
+        WorldGuardProtection.registerFlag(getLogger());
+    }
+
+    @Override
     public void onEnable() {
         saveDefaultConfig();
         itemKey = new NamespacedKey(this, "ender_lead");
@@ -241,6 +246,10 @@ public final class EnderLeadPlugin extends JavaPlugin implements Listener, TabEx
                 player.sendMessage("§cPvEのモブは捕獲できません。");
                 return;
             }
+            if (!WorldGuardProtection.canUse(player, clicked.getLocation())) {
+                player.sendMessage("§c保護されたエリア内のモブは捕獲できません。");
+                return;
+            }
             if (MercenarySupport.isProtectedOther(clicked)) {
                 player.sendMessage("§cMercenaryのメイドはこのエンダーリードでは捕獲できません。");
                 return;
@@ -258,6 +267,10 @@ public final class EnderLeadPlugin extends JavaPlugin implements Listener, TabEx
                     return;
                 }
                 living = merc.body();
+                if (living != clicked && !WorldGuardProtection.canUse(player, living.getLocation())) {
+                    player.sendMessage("§c保護されたエリア内のモブは捕獲できません。");
+                    return;
+                }
             }
             String denied = canCapture(living);
             if (denied != null) {
@@ -357,6 +370,10 @@ public final class EnderLeadPlugin extends JavaPlugin implements Listener, TabEx
         Block clicked = event.getClickedBlock();
         if (clicked == null) return;
         Location spawnLocation = clicked.getRelative(event.getBlockFace()).getLocation().add(0.5, 0, 0.5);
+        if (!WorldGuardProtection.canUse(player, spawnLocation)) {
+            player.sendMessage("§c保護されたエリア内ではモブを解放できません。");
+            return;
+        }
         if (!isSafeLocation(spawnLocation)) {
             player.sendMessage("§c解放できる十分な空間がありません。地面の広い場所を選んでください。");
             return;
